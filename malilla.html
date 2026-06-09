@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club Deportivo Malilla — Evento Patrocinadores</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --m-red:        #cc0000;
+      --m-green:      #2d7a2d;
+      --m-black:      #1a1a1a;
+      --m-red-dark:   #a00000;
+      --m-green-dark: #1e5c1e;
+      --bg:           #f4f4f4;
+      --surface:      #ffffff;
+      --text:         #1a1a1a;
+      --text-muted:   #666;
+      --border:       rgba(0,0,0,0.1);
+      --m-gold:       #c9a84c;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 700px;
+      min-height: 100vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(90deg, var(--m-red), var(--m-green));
+      color: white;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .header-logo img { width: 52px; height: 52px; object-fit: contain; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header p { font-size: 12px; opacity: 0.65; margin-top: 2px; }
+
+    /* NAV TABS */
+    .nav-tabs {
+      background: linear-gradient(90deg, var(--m-green), var(--m-red));
+      display: flex;
+      padding: 0 20px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .nav-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--surface);
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+    .nav-tab.active { 
+      background: var(--surface);
+       color: var(--text);
+       }
+    .nav-tab:not(.active):hover { color: rgba(255,255,255,0.85); }
+
+    /* SLIDER WRAPPER */
+    .slider-wrapper {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slider-track {
+      display: flex;
+      width: 300%;
+      height: 100%;
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+      will-change: transform;
+    }
+
+    .slide {
+      width: calc(100% / 3);
+      flex-shrink: 0;
+      overflow-y: auto;
+      padding: 20px;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .guest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      flex-grow: 1;
+    }
+
+    .btn-change-wrap { 
+      margin-top: 20px; 
+      text-align: center; 
+      padding-bottom: 20px; 
+    }
+
+    /* FOOTER DOTS */
+    .footer-dots {
+      background: var(--m-black);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      flex-shrink: 0;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .dot.active {
+      background: var(--m-red);
+      transform: scale(1.3);
+    }
+
+    /* LABELS */
+    .section-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* GUEST GRID */
+    .guest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .guest-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 40px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: linear-gradient(180deg, var(--m-green-dark), var(--m-red-dark));
+      opacity: 0.5;
+      position: relative;
+      user-select: none;
+      animation: cardIn 0.4s ease both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.92) translateY(6px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .guest-card.confirmed {
+      border-color: var(--m-green);
+      background: var(--m-green-dark);
+    }
+    .guest-card.blocked {
+      background: var(--m-red-dark);
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .guest-card:not(.confirmed):not(.blocked):hover {
+      border-color: var(--m-red);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(204,0,0,0.15);
+    }
+
+    .guest-logo {
+      height: 90px;
+      margin: 0 auto 10px;
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,.2));
+      border-radius: 8px;
+      overflow: hidden; 
+      transition: all 0.25s;
+      padding: 5px;
+    }
+
+    .guest-logo img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: contain; 
+      filter: drop-shadow(0px 0px 1px rgba(0,0,0,0.1)); 
+    }
+    .guest-card.confirmed .guest-logo { 
+      background: rgba(109, 109, 109,);
+      border-color: var(--m-green);
+    }
+
+    .guest-name { font-size: 16px; font-weight: 700; color: var(--surface); line-height: 1.3; margin-bottom: 3px; }
+    .guest-company { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+
+    .confirmed-badge {
+      position: absolute; top: 7px; right: 7px;
+      width: 18px; height: 18px;
+      background: var(--m-green); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .confirmed-badge i { font-size: 11px; color: white; }
+
+    .btn-change-wrap { margin-top: 16px; text-align: center; }
+    .btn-change {
+      padding: 9px 20px;
+      background: none; color: var(--text-muted);
+      border: 1.5px dashed var(--border);
+      border-radius: 10px; font-size: 12px;
+      font-family: inherit; cursor: not-allowed;
+      opacity: 0.4; transition: all 0.3s;
+    }
+    .btn-change.active-change { cursor: pointer; opacity: 1; border-color: var(--m-red); color: var(--m-red); }
+    .btn-change.active-change:hover { background: #fff0f0; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      align-items: center; justify-content: center;
+      z-index: 100; backdrop-filter: blur(2px);
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface); border-radius: 18px;
+      padding: 28px 24px; width: 300px; text-align: center;
+      border-top: 4px solid var(--m-red);
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-logo {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #f0f0f0; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: var(--m-black);
+      overflow: hidden; border: 2px solid var(--border);
+    }
+    .modal-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .modal-box .modal-company { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+    .btn-confirm {
+      width: 100%; padding: 13px;
+      background: var(--m-red); color: white;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-family: inherit; font-weight: 700;
+      cursor: pointer; margin-bottom: 8px; transition: background 0.2s;
+    }
+    .btn-confirm:hover { background: var(--m-red-dark); }
+
+    .btn-cancel {
+      width: 100%; padding: 10px;
+      background: none; color: var(--text-muted);
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 13px; font-family: inherit; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: #f5f5f5; }
+
+    /* ÉXITO */
+    .success-overlay {
+      display: none; position: fixed; inset: 0;
+      background: var(--m-green-dark);
+      align-items: center; justify-content: center;
+      flex-direction: column; gap: 14px; z-index: 200; padding: 20px;
+    }
+    .success-overlay.open { display: flex; }
+
+    .success-title {
+      color: white; font-size: 28px; font-weight: 800; text-align: center;
+      animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1);
+    }
+    .success-sub { color: rgba(255,255,255,0.75); font-size: 13px; text-align: center; margin-top: -8px; }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .ticket-card {
+      background: white; border-radius: 16px;
+      padding: 22px 28px; width: 270px; text-align: center;
+      border-top: 5px solid var(--m-green);
+      border-bottom: 3px solid var(--m-green);
+      animation: popIn 0.5s 0.1s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .ticket-logo {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: #f0f0f0; margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: var(--m-black);
+      overflow: hidden; border: 2px solid var(--border);
+    }
+    .ticket-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .ticket-name { font-size: 17px; font-weight: 800; color: var(--m-black); }
+    .ticket-company { font-size: 12px; color: #888; margin-top: 3px; }
+    .ticket-divider { border: none; border-top: 1px dashed #ddd; margin: 12px 0; }
+    .ticket-event { font-size: 10px; color: #aaa; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ticket-num {
+      display: inline-block; margin-top: 10px;
+      font-size: 13px; font-weight: 800;
+      background: var(--m-green); color: white;
+      border-radius: 20px; padding: 4px 16px;
+    }
+
+    .btn-agenda {
+      padding: 13px 32px; background: white; color: var(--m-green-dark);
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 700;
+      font-family: inherit; cursor: pointer;
+      animation: popIn 0.5s 0.25s cubic-bezier(.34,1.56,.64,1) both;
+      transition: background 0.2s;
+    }
+    .btn-agenda:hover { background: #e8f5e8; }
+
+    /* CONFETI */
+    .confetti-piece {
+      position: fixed; width: 10px; height: 10px; top: -10px;
+      border-radius: 2px; animation: confettiFall linear forwards;
+      z-index: 300; pointer-events: none;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* AGENDA */
+    .timeline { 
+      position: relative; 
+      padding-left: 36px;
+      padding-bottom: 20px;
+    }
+
+    .timeline::before {
+      content: ''; 
+      position: absolute;
+      left: 12px; 
+      top: 10px; 
+      bottom: 66px; 
+      width: 3px;
+      background: var(--text-muted);
+      border-radius: 3px;
+    }
+    .timeline-footer {
+      height: 40px;
+      width: 3px;
+      margin-left: -24px;
+      background: linear-gradient(to bottom, var(--text-muted) 50%, transparent 50%);
+      background-size: 3px 10px;
+    }
+
+    .tl-item { position: relative; margin-bottom: 24px; }
+    .tl-dot {
+      position: absolute; left: -30px; top: 4px;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: var(--surface); border: 3px solid var(--text-muted);
+    }
+    .tl-dot.green { border-color: var(--text-muted); }
+    .tl-time { font-size: 12px; color: var(--m-green); font-weight: 800; margin-bottom: 3px; }
+    .tl-dur {
+      display: inline-block; background: var(--m-black); color: white;
+      font-size: 10px; padding: 2px 8px; border-radius: 10px;
+      margin-bottom: 5px; font-weight: 600;
+    }
+    .tl-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .tl-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+
+    .link-acred {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--m-green); color: white;
+      padding: 12px 22px; border-radius: 10px;
+      font-size: 13px; font-weight: 700;
+      cursor: pointer; border: none; font-family: inherit;
+      margin-top: 20px; transition: background 0.2s;
+    }
+    .link-acred:hover { background: var(--m-green-dark); }
+
+    /* ACREDITACIONES */
+    .acred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .cromo { perspective: 700px; height: 200px; cursor: pointer; }
+    .cromo-inner {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(.4,0,.2,1);
+    }
+    .cromo.flipped .cromo-inner { transform: rotateY(180deg); }
+
+    .cromo-front, .cromo-back {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      border-radius: 12px; overflow: hidden;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cromo-front {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+    }
+    .cromo-front::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--m-red), var(--m-gold), var(--m-green));
+      border-radius: 12px 12px 0 0;
+    }
+    .cromo-front.active-cromo {
+      border-color: 1.5px solid var(--m-gold);
+      background: var(--m-green);
+      box-shadow: 0 4px 18px rgba(201,168,76,.9);
+    }
+
+    .cromo-front img.cromo-full-img,
+    .cromo-back  img.cromo-full-img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .cromo-order {
+      position: absolute;
+      top: 10px; right: 10px;
+      font-size: 9px; font-weight: 800;
+      color: var(--m-gold);
+      letter-spacing: 0.3px;
+      opacity: 0.8;
+    }
+
+    .cromo-initials-bg {
+      position: absolute;
+      font-size: 52px;
+      font-weight: 900;
+      color: linear-gradient(90deg, var(--m-red), var(--m-green));
+      opacity: 0.3;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -2px;
+    }
+
+    .cromo-pname {
+      font-size: 12px; font-weight: 800;
+      color: var(--surface); line-height: 1.3;
+      margin-bottom: 5px;
+      position: relative; z-index: 1;
+      width: 100%;
+      overflow: hidden;
+      display: -webkit-box;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .cromo-cname {
+      font-size: 10px; color: var(--surface);
+      font-weight: 500;
+      position: relative; z-index: 1;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .cromo-num {
+      font-size: 9px; font-weight: 800;
+      background: var(--m-gold); color: white;
+      padding: 3px 10px; border-radius: 20px;
+      margin-top: 9px;
+      position: relative; z-index: 1;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+    .cromo-pending {
+      font-size: 16px; font-weight: 600;
+      color: var(--m-red-dark);
+      margin-top: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+
+    .cromo-back {
+      background: linear-gradient(0deg, var(--m-green), var(--m-red));
+      transform: rotateY(180deg);
+      border: 1.5px solid var(--m-gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+    }
+    .cromo-back::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--m-gold-dark), var(--m-gold), var(--m-gold-dark));
+      border-radius: 12px 12px 0 0;
+    }
+    .cromo-back::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(
+        circle,
+        rgba(201,168,76,0.07) 1px,
+        transparent 1px
+      );
+      background-size: 14px 14px;
+      border-radius: 12px;
+    }
+
+    .cromo-back-logo-wrap {
+      width: 84px; height: 84px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: rgb(255, 255, 255, .85);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+      position: relative; z-index: 1;
+      box-shadow:
+        0 0 0 1px rgba(201,168,76,0.4),
+        0 8px 24px rgba(0,0,0,0.4);
+    }
+    .cromo-back-logo-wrap img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+    }
+    .cromo-back-initials {
+      font-size: 22px; font-weight: 900;
+      color: var(--m-gold-dark);
+    }
+  </style>
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <div class="header-logo">
+      <img src="LogotipoWhite.png" alt="CD Malilla" />
+    </div>
+    <div>
+      <h1>Club Deportivo Malilla</h1>
+      <p>Evento de Patrocinadores · Valencia</p>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goToSlide(0)">
+      <i class="ti ti-users"></i> Invitados
+    </button>
+    <button class="nav-tab" onclick="goToSlide(1)">
+      <i class="ti ti-calendar-event"></i> Agenda
+    </button>
+    <button class="nav-tab" onclick="goToSlide(2)">
+      <i class="ti ti-id-badge"></i> Acreditaciones
+    </button>
+  </div>
+
+  <div class="slider-wrapper" id="sliderWrapper">
+    <div class="slider-track" id="sliderTrack">
+
+      <!-- SLIDE 0: INVITADOS -->
+      <div class="slide">
+        <p class="section-label">
+          <i class="ti ti-hand-click"></i> CONFIRMA TU ASISTENCIA
+        </p>
+        <div class="guest-grid" id="guestGrid"></div>
+        <div class="btn-change-wrap">
+          <button class="btn-change" id="btnChange" onclick="desbloquear()">
+            <i class="ti ti-refresh"></i> ¿Te has equivocado? Pulsa aquí para cambiar
+          </button>
+        </div>
+      </div>
+
+      <!-- SLIDE 1: AGENDA -->
+      <div class="slide">
+        <p class="section-label"><i class="ti ti-clock"></i> Agenda del día</p>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">18:00</div>
+            <span class="tl-dur">15'</span>
+            <div class="tl-title">Recepción &amp; Warm-up</div>
+            <div class="tl-desc">Acreditación y entrega de Welcome pack.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">18:15</div>
+            <span class="tl-dur">5'</span>
+            <div class="tl-title">Apertura Institucional</div>
+            <div class="tl-desc">Bienvenida + Visión Estratégica (Gabi + Martin)</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">18:17</div>
+            <span class="tl-dur">2'</span>
+            <div class="tl-title">Presentación de los participantes</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot green"></div>
+            <div class="tl-time">18:20</div>
+            <span class="tl-dur">20'</span>
+            <div class="tl-title">Bloque IA: «La IA en tu Empresa»</div>
+            <div class="tl-desc">Demo proceso automatizado del Club · Enseñar 2 herramientas</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot green"></div>
+            <div class="tl-time">18:40</div>
+            <span class="tl-dur">10'</span>
+            <div class="tl-title">El Micrófono de la Comunidad</div>
+            <div class="tl-desc">Preguntas de los asistentes</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">18:50</div>
+            <span class="tl-dur">5'</span>
+            <div class="tl-title">Cierre próximos pasos</div>
+            <div class="tl-desc">Explicar siguientes reuniones, dinámica de exposición de proyectos.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot green"></div>
+            <div class="tl-time">18:55</div>
+            <span class="tl-dur">15'+</span>
+            <div class="tl-title">Networking &amp; Aperitivo</div>
+            <div class="tl-desc">Objetivo: al menos 2 nuevos contactos por asistente</div>
+          </div>
+          <div class="timeline-footer"></div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: ACREDITACIONES -->
+      <div class="slide">
+        <p class="section-label"><i class="ti ti-cards"></i> Toca para girar</p>
+        <div class="acred-grid" id="acredGrid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer-dots">
+    <div class="dot active" onclick="goToSlide(0)"></div>
+    <div class="dot"        onclick="goToSlide(1)"></div>
+    <div class="dot"        onclick="goToSlide(2)"></div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-logo" id="modalLogo"></div>
+    <h3 id="modalName"></h3>
+    <p class="modal-company" id="modalCompany"></p>
+    <button class="btn-confirm" onclick="doConfirm()">
+      <i class="ti ti-check"></i> Confirmar asistencia
+    </button>
+    <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ÉXITO -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-title">¡Asistencia confirmada!</div>
+  <p class="success-sub">Bienvenido/a al evento</p>
+  <div class="ticket-card">
+    <div class="ticket-logo" id="ticketLogo"></div>
+    <div class="ticket-name" id="ticketName"></div>
+    <div class="ticket-company" id="ticketCompany"></div>
+    <hr class="ticket-divider" />
+    <div class="ticket-event">Club Deportivo Malilla · Patrocinadores</div>
+    <div class="ticket-num" id="ticketNum"></div>
+  </div>
+  <button class="btn-agenda" onclick="goAgenda()">
+    <i class="ti ti-arrow-right"></i> Ver agenda del día
+  </button>
+</div>
+
+<script>
+  const guests = [
+    { id:1,  name:"Daniel Purcea",              company:"Parqueteros",         initials:"DP", logo:"Images/Logos/Parqueteros.png", frente:null, atras:null },
+    { id:2,  name:"Juan Nagore",                company:"Lab. Dental Nagore",  initials:"JN", logo:"Images/Logos/Nagore.png", frente:null, atras:null },
+    { id:3,  name:"Pep Cuenca",                 company:"Caixa Popular",       initials:"PC", logo:"Images/Logos/Caixa.png", frente:null, atras:null },
+    { id:4,  name:"Jose Carlos Gómez",  company:"Gómez de Hita",       initials:"JG", logo:"Images/Logos/GomezDeHita.png", frente:null, atras:null },
+    { id:5,  name:"Jacobo Moragón",             company:"Masdemar",            initials:"JM", logo:"Images/Logos/Mas_de_mar.png", frente:null, atras:null },
+    { id:6,  name:"Gumer Segovia",              company:"Seguros Occident",    initials:"GS", logo:"Images/Logos/Occident.png", frente:null, atras:null },
+    { id:7,  name:"Alfredo Gimeno",             company:"Savage",              initials:"AG", logo:"Images/Logos/Savage.png", frente:null, atras:null },
+    { id:8,  name:"Jose Pardo",                 company:"Fotógrafos Pardo",    initials:"JP", logo:"Images/Logos/Pardo.png", frente:null, atras:null },
+    { id:9,  name:"María Estrella Sánchez",     company:"Malilla Dental",      initials:"MS", logo:"Images/Logos/Malilla_Dental.png", frente:null, atras:null },
+    { id:10, name:"Carlos Olmo",                company:"LP Gastrobar",        initials:"CO", logo:"Images/Logos/LP.png", frente:null, atras:null },
+    { id:11, name:"Anabel Bonora",              company:"Alain Afflelou",      initials:"AB", logo:"Images/Logos/Alain_Afflelou.png", frente:null, atras:null },
+    { id:12, name:"Dayana Niño",                company:"28 Ruedas",           initials:"DN", logo:"Images/Logos/28_Ruedas.png", frente:null, atras:null },
+    { id:13, name:"Alex Flores",                company:"28 Ruedas",           initials:"DN", logo:"Images/Logos/28_Ruedas.png", frente:null, atras:null },
+    { id:14, name:"Lucia Aguado",                company:"Noga",           initials:"NO", logo:"Images/Logos/Noga.png", frente:null, atras:null },
+    { id:15, name:"José Luis Colomina",         company:"Som Treball",         initials:"JL", logo:"Images/Logos/Som_Treball.png", frente:null, atras:null }
+  ];
+
+  const confirmed    = new Set();
+  const confirmOrder = [];
+  let pendingId      = null;
+  let confirmedId    = null;
+  let alguienConfirmo = false;
+  let currentSlide   = 0;
+
+  /* ── SLIDER ── */
+  function goToSlide(idx) {
+    currentSlide = idx;
+    document.getElementById('sliderTrack').style.transform =
+      'translateX(-' + (idx * 100 / 3) + '%)';
+    document.querySelectorAll('.nav-tab').forEach(function(t, i){
+      t.classList.toggle('active', i === idx);
+    });
+    document.querySelectorAll('.dot').forEach(function(d, i){
+      d.classList.toggle('active', i === idx);
+    });
+  }
+
+  /* ── SWIPE ── */
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var wrapper = document.getElementById('sliderWrapper');
+
+  wrapper.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  wrapper.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0 && currentSlide < 2) goToSlide(currentSlide + 1);
+    if (dx > 0 && currentSlide > 0) goToSlide(currentSlide - 1);
+  }, { passive: true });
+
+  /* ── RENDER ── */
+  function logoHtml(g) {
+    if (g.logo) return '<img src="' + g.logo + '" alt="' + g.company + '" />';
+    return g.initials;
+  }
+
+  function renderGuests() {
+    var grid = document.getElementById('guestGrid');
+    grid.innerHTML = guests.map(function(g) {
+      var isConfirmed = confirmed.has(g.id);
+      var isBlocked   = alguienConfirmo && !isConfirmed;
+      var cls = 'guest-card' + (isConfirmed ? ' confirmed' : '') + (isBlocked ? ' blocked' : '');
+      return '<div class="' + cls + '" onclick="openModal(' + g.id + ')" style="animation-delay:' + (g.id * 0.04) + 's">' +
+        (isConfirmed ? '<div class="confirmed-badge"><i class="ti ti-check"></i></div>' : '') +
+        '<div class="guest-logo">' + logoHtml(g) + '</div>' +
+        '<div class="guest-name">'    + g.name    + '</div>' +
+        '<div class="guest-company">' + g.company + '</div>' +
+        '</div>';
+    }).join('');
+    var btn = document.getElementById('btnChange');
+    btn.classList.toggle('active-change', alguienConfirmo);
+  }
+
+  function renderAcred() {
+    var grid = document.getElementById('acredGrid');
+    grid.innerHTML = guests.map(function(g) {
+      var isConfirmed = confirmed.has(g.id);
+      var orderNum    = confirmOrder.indexOf(g.id) + 1;
+
+      var frontContent, backContent;
+
+      if (g.frente) {
+        frontContent = '<img class="cromo-full-img" src="' + g.frente + '" alt="' + g.name + '" />';
+      } else {
+        frontContent =
+          '<div class="cromo-initials-bg">' + g.initials + '</div>' +
+          (isConfirmed ? '<div class="cromo-order">#' + orderNum + '</div>' : '') +
+          '<div class="cromo-pname">' + g.name + '</div>' +
+          '<div class="cromo-cname">' + g.company + '</div>' +
+          (isConfirmed
+            ? '<div class="cromo-num">Confirmado</div>'
+            : '<div class="cromo-pending">Pendiente</div>');
+      }
+
+      if (g.atras) {
+        backContent = '<img class="cromo-full-img" src="' + g.atras + '" alt="back" />';
+      } else {
+        var innerLogo = g.logo
+          ? '<img src="' + g.logo + '" alt="' + g.company + '" />'
+          : '<span class="cromo-back-initials">' + g.initials + '</span>';
+        backContent = '<div class="cromo-back-logo-wrap">' + innerLogo + '</div>';
+      }
+
+      return (
+        '<div class="cromo" id="cromo-' + g.id + '" onclick="this.classList.toggle(\'flipped\')">' +
+          '<div class="cromo-inner">' +
+            '<div class="cromo-front ' + (isConfirmed ? 'active-cromo' : '') + '">' + frontContent + '</div>' +
+            '<div class="cromo-back">' + backContent + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  /* ── MODAL ── */
+  function openModal(id) {
+    if (confirmed.has(id) || alguienConfirmo) return;
+    pendingId = id;
+    var g = guests.find(function(x){ return x.id === id; });
+    document.getElementById('modalLogo').innerHTML    = logoHtml(g);
+    document.getElementById('modalName').textContent  = g.name;
+    document.getElementById('modalCompany').textContent = g.company;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('confirmModal').classList.remove('open');
+    pendingId = null;
+  }
+
+  /* ── CONFIRMAR ── */
+  function doConfirm() {
+    if (!pendingId) return;
+    confirmed.add(pendingId);
+    confirmOrder.push(pendingId);
+    confirmedId     = pendingId;
+    alguienConfirmo = true;
+    var g = guests.find(function(x){ return x.id === pendingId; });
+    closeModal();
+    lanzarConfeti();
+    document.getElementById('ticketLogo').innerHTML      = logoHtml(g);
+    document.getElementById('ticketName').textContent    = g.name;
+    document.getElementById('ticketCompany').textContent = g.company;
+    document.getElementById('ticketNum').textContent     = 'Asistente #' + confirmOrder.length + ' de 13';
+    setTimeout(function(){
+      document.getElementById('successOverlay').classList.add('open');
+    }, 200);
+    renderGuests();
+    renderAcred();
+  }
+
+  /* ── DESBLOQUEAR ── */
+  function desbloquear() {
+    if (!alguienConfirmo) return;
+    confirmed.delete(confirmedId);
+    var idx = confirmOrder.indexOf(confirmedId);
+    if (idx !== -1) confirmOrder.splice(idx, 1);
+    confirmedId     = null;
+    alguienConfirmo = false;
+    renderGuests();
+    renderAcred();
+  }
+
+  function goAgenda() {
+    document.getElementById('successOverlay').classList.remove('open');
+    goToSlide(1);
+  }
+
+  /* ── CONFETI ── */
+  function lanzarConfeti() {
+    var colors = ['#cc0000','#2d7a2d','#ffffff','#ff4444','#55aa55','#ffcccc'];
+    for (var i = 0; i < 80; i++) {
+      (function(i){
+        setTimeout(function(){
+          var el = document.createElement('div');
+          el.className = 'confetti-piece';
+          el.style.left             = Math.random() * 100 + 'vw';
+          el.style.background       = colors[Math.floor(Math.random() * colors.length)];
+          el.style.width            = (Math.random() * 8 + 6) + 'px';
+          el.style.height           = (Math.random() * 8 + 6) + 'px';
+          el.style.borderRadius     = Math.random() > 0.5 ? '50%' : '2px';
+          el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          el.style.animationDelay   = (Math.random() * 0.5) + 's';
+          document.body.appendChild(el);
+          setTimeout(function(){ el.remove(); }, 4000);
+        }, i * 20);
+      })(i);
+    }
+  }
+
+  renderGuests();
+  renderAcred();
+</script>
+
+</body>
+</html>
